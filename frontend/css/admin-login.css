@@ -1,0 +1,25 @@
+:root{font-family:'Be Vietnam Pro',sans-serif;color:#25232a;background:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff}
+.admin-login-shell{min-height:100vh;display:grid;place-items:center;padding:20px 20px 6vh}
+.admin-login-brand{position:absolute;top:20px;left:clamp(24px,4vw,70px);display:flex;align-items:center;gap:10px;color:#ae4965;font-size:clamp(1.65rem,2.3vw,2.3rem);font-weight:700;line-height:1.1}
+.admin-login-brand img{width:88px;height:88px;padding:0;border-radius:50%;object-fit:contain;background:transparent}
+.admin-login-card{width:min(100%,560px);padding:clamp(28px,3vw,50px);border:1px solid #eee8ea;border-radius:24px;background:#fff;box-shadow:0 14px 35px #34222b10}
+.eyebrow{margin:0 0 12px;color:#a04e69;font-size:.76rem;font-weight:700;letter-spacing:.17em}
+h1{margin:0 0 35px;color:#1b1b1b;font-size:clamp(2rem,3vw,2.7rem);font-weight:700;line-height:1.12;text-align:center}
+h1::after{content:"";display:block;width:75px;height:4px;margin:18px auto 0;border-radius:5px;background:#1b1b1b}
+.description{margin:12px 0 30px;color:#70666d;line-height:1.5}
+label{display:block;margin:17px 0 0;font-weight:700;color:#39333a}
+input{display:block;width:100%;min-height:52px;margin-top:8px;padding:12px 16px;border:1px solid #cfc6ca;border-radius:10px;background:#fff;font:inherit}
+input:focus{outline:2px solid #b86c873b;border-color:#a85270}
+#login-message{min-height:22px;margin:14px 0 0;color:#b32d4c;font-size:.88rem}
+#login-message:empty{display:none}
+button{width:100%;min-height:54px;margin-top:30px;border:0;border-radius:10px;background:#bf687e;color:#fff;font:700 1.12rem 'Be Vietnam Pro',sans-serif;cursor:pointer}
+button:hover{background:#a24e68}
+button:disabled{opacity:.65;cursor:wait}
+.password-field{position:relative}
+.password-field input{padding-right:64px}
+.password-toggle{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:34px;min-height:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#1b1b1b;cursor:pointer}
+.password-toggle:hover{background:#faedf1}
+.password-toggle .eye-slash{display:none}
+.password-toggle.is-visible .eye-slash{display:block}

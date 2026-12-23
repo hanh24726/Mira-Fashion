@@ -1,0 +1,14 @@
+.git
+**/.env
+**/.env.*
+!**/.env.example
+backups/
+crawler/
+database/
+**/__pycache__/
+**/*.pyc
+**/*.bak
+**/*.pem
+**/*.key
+.venv/
+venv/

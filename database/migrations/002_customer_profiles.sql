@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS user_profiles (
+ user_id BIGINT PRIMARY KEY,
+ gender ENUM('','female','male','other') NOT NULL DEFAULT '',
+ age TINYINT UNSIGNED NULL,
+ address VARCHAR(500) NOT NULL DEFAULT '',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

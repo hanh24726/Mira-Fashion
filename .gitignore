@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.pem
+*.key
+*.bak
+backups/
+*.sql.gz
+crawler/data/**/*.lock
+crawler/data/
+.vercel/

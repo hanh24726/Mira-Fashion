@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="../assets/images/mira-logo.png?v=original-logo"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản · Mira Fashion</title>
+  <link rel="stylesheet" href="../css/style.css?v=round-logo">
+  <link rel="stylesheet" href="../css/footer.css?v=round-logo">
+  <link rel="stylesheet" href="../css/storefront-refresh.css?v=review-cream">
+  <script type="module" src="../js/main.js?v=size-order"></script>
+  <script type="module" src="../js/accounts.js?v=password-eye"></script>
+</head>
+<body data-page="account">
+  <a href="#main" class="skip">Đến nội dung chính</a><header id="masthead"></header>
+  <main id="main"><p id="message" role="status">Đang tải…</p>
+  <section id="guest" class="account-grid" hidden>
+    <form id="login" novalidate><h2>Đăng nhập</h2>
+      <label>Email<input required type="email" name="email" maxlength="254" autocomplete="username" placeholder="Nhập email của bạn"></label>
+      <label>Mật khẩu<input required type="password" name="password" maxlength="128" autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
+      <button class="button primary">Đăng nhập</button>
+      <p>Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+    </form>
+  </section>
+  <section id="member" hidden><h1>Tài khoản của tôi</h1>
+    <div class="member-layout">
+      <form id="profile"><div class="profile-head"><div class="profile-avatar" role="img" aria-label="Ảnh đại diện mặc định"></div>
+        <div><h2>Thông tin cá nhân</h2><p id="email"></p></div></div>
+        <div class="profile-fields">
+        <label>Họ tên<input required name="name" maxlength="120" autocomplete="name"></label>
+        <label>Điện thoại<input name="phone" type="tel" maxlength="25" autocomplete="tel"></label>
+        <label>Giới tính<select name="gender"><option value="">Chưa chọn</option><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác</option></select></label>
+        <label>Tuổi<input name="age" type="number" min="1" max="120" placeholder="Tuổi"></label>
+        <label class="profile-wide">Địa chỉ<input name="address" maxlength="500" autocomplete="street-address"></label>
+        </div><button class="button primary">Lưu thay đổi</button>
+      </form>
+      <div class="member-side"><form id="password"><h2>Đổi mật khẩu</h2>
+        <label>Mật khẩu hiện tại<input required type="password" name="current_password" autocomplete="current-password" maxlength="128"></label>
+        <label>Mật khẩu mới (ít nhất 10 ký tự)<input required type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <label>Xác nhận mật khẩu<input required type="password" name="confirm_password" maxlength="128" autocomplete="new-password"></label>
+        <button class="button primary">Đổi mật khẩu</button>
+      </form><div class="member-links"><h2>Đơn hàng của tôi</h2><a class="button" href="orders.html">Xem đơn hàng →</a>
+      <button class="button" id="logout">Đăng xuất</button></div></div>
+    </div>
+  </section></main>
+  <footer class="site-footer"></footer>
+</body></html>

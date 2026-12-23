@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+  <link rel="icon" type="image/png" href="../assets/images/mira-logo.png?v=original-logo"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thông tin đặt hàng · Mira Fashion</title><link rel="stylesheet" href="../css/style.css?v=round-logo">
+  <link rel="stylesheet" href="../css/footer.css?v=round-logo">
+  <link rel="stylesheet" href="../css/storefront-refresh.css?v=checkout-controls">
+<script type="module" src="../js/main.js?v=size-order"></script><script type="module" src="../js/shopping.js?v=checkout-controls"></script></head>
+<body data-page="checkout"><a class="skip" href="#main">Đến nội dung chính</a><header id="masthead"></header>
+<main id="main"><a class="checkout-back" href="cart.html">← Quay lại giỏ hàng</a><h1>Thông tin đặt hàng</h1>
+<div id="message" role="status"></div><div class="checkout-layout"><form id="checkout-form" novalidate>
+<h2>Địa chỉ nhận hàng</h2><div class="checkout-fields">
+<label>Họ tên người nhận<input name="name" required maxlength="120" autocomplete="name"></label>
+<label>Số điện thoại<input name="phone" required type="tel" maxlength="25" autocomplete="tel"></label>
+<label class="checkout-wide">Địa chỉ giao hàng<input name="address" required minlength="3" maxlength="500" autocomplete="street-address"></label></div>
+<label class="checkout-note">Ghi chú đơn hàng <small>(không bắt buộc)</small><textarea name="customer_note" maxlength="1000" rows="3" placeholder="Ví dụ: Giao hàng sau 17 giờ"></textarea></label>
+<input name="promotion" type="hidden">
+<section id="voucher-wallet" class="voucher-wallet" aria-label="Kho mã giảm giá"></section>
+<h2>Phương thức thanh toán</h2>
+<fieldset class="checkout-methods" aria-label="Chọn phương thức thanh toán">
+<label><input type="radio" name="method" value="cod" checked> Thanh toán khi nhận hàng (COD)</label>
+<label><input type="radio" name="method" value="vnpay"> Chuyển khoản qua VNPAY</label>
+<small id="vnpay-availability">Đang kiểm tra VNPAY…</small>
+</fieldset>
+</form><aside class="checkout-summary"><h2>Đơn hàng của bạn</h2><div id="checkout-items"></div>
+<div class="checkout-total"><span>Tổng tiền hàng</span><strong id="checkout-total"></strong></div>
+<div class="checkout-total" id="checkout-discount-row" hidden><span>Giảm giá</span><strong id="checkout-discount"></strong></div>
+<div class="checkout-total" id="checkout-payable-row" hidden><span>Thanh toán dự kiến</span><strong id="checkout-payable"></strong></div>
+<button class="button primary" form="checkout-form">Xác nhận đặt hàng</button></aside></div></main>
+<footer class="site-footer"><p>Liên hệ: <a href="tel:0123456789">0123456789</a></p><p>Bản quyền thuộc Nhóm 8</p></footer>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="../assets/images/mira-logo.png?v=original-logo"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản khách hàng · Mira Fashion</title>
+  <link rel="stylesheet" href="../css/style.css?v=round-logo"><link rel="stylesheet" href="../css/admin.css?v=customer-table-columns">
+  <script type="module" src="../js/main.js?v=size-order"></script>
+  <script type="module" src="../js/accounts.js?v=customer-table-columns"></script>
+</head>
+<body data-page="admin-accounts">
+  <a href="#main" class="skip">Đến nội dung chính</a><header id="masthead"></header>
+  <div class="admin-shell"><aside class="admin-sidebar"><p class="admin-sidebar-title">QUẢN LÝ CỬA HÀNG</p><nav id="admin-nav" aria-label="Chức năng quản trị">
+    <a href="dashboard.html?view=products"><span aria-hidden="true">▣</span>Quản lý sản phẩm</a><a href="dashboard.html?view=categories"><span aria-hidden="true">☷</span>Quản lý danh mục</a>
+    <a href="dashboard.html?view=orders"><span aria-hidden="true">▤</span>Quản lý đơn hàng</a><a href="dashboard.html?view=promotions"><span aria-hidden="true">◇</span>Quản lý khuyến mại</a>
+    <a href="accounts.html" aria-current="page"><span aria-hidden="true">♙</span>Quản lý tài khoản KH</a><a href="dashboard.html?view=reports"><span aria-hidden="true">▥</span>Báo cáo doanh thu</a>
+  </nav></aside>
+  <main id="main"><header class="admin-page-head"><div><h1 id="admin-title">Quản lý tài khoản KH</h1><p id="admin-subtitle">Danh sách, tìm kiếm và quản lý trạng thái tài khoản</p></div></header>
+  <p id="message" role="status">Đang tải…</p><section id="accounts" hidden>
+    <form id="lookup" class="admin-toolbar"><label>Tìm tài khoản<input name="search" placeholder="Họ tên, email hoặc số điện thoại" maxlength="254"></label><button class="button">Tìm kiếm</button></form>
+    <div id="rows" class="admin-table-wrap"></div><nav class="pagination" id="pages" aria-label="Phân trang"></nav>
+    <section id="account-detail" class="account-detail" hidden aria-live="polite"></section>
+  </section></main></div>
+</body></html>

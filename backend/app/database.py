@@ -1,0 +1,40 @@
+
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import mysql.connector
+from dotenv import load_dotenv
+
+# Đường dẫn đến backend/.env
+BASE_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(BASE_DIR / ".env")
+
+def get_connection():
+    options = {}
+    if os.getenv("MYSQL_SSL_CA"):
+        options.update(ssl_ca=os.environ["MYSQL_SSL_CA"], ssl_verify_cert=True, ssl_verify_identity=True)
+    if os.getenv("MYSQL_SSL_CA_PEM"):
+        # Cloud deployments can store the provider's CA in an environment variable.
+        with NamedTemporaryFile(mode="w", suffix=".pem", encoding="utf-8", delete=False) as ca:
+            ca.write(os.environ["MYSQL_SSL_CA_PEM"].replace("\\n", "\n"))
+            ca_path = ca.name
+        try:
+            return connect_with_options(dict(ssl_ca=ca_path, ssl_verify_cert=True, ssl_verify_identity=True))
+        finally:
+            os.unlink(ca_path)
+    return connect_with_options(options)
+
+
+def connect_with_options(options):
+    return mysql.connector.connect(
+        host=os.getenv("MYSQL_HOST", "127.0.0.1"),
+        port=int(os.getenv("MYSQL_PORT", "3306")),
+        user=os.getenv("MYSQL_USER", "root"),
+        password=os.environ["MYSQL_PASSWORD"],
+        database=os.getenv(
+            "MYSQL_DATABASE", "clothes_store"
+        ),
+        connection_timeout=10,
+        **options
+    )
