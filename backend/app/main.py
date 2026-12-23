@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
 from mysql.connector import Error as DatabaseError
+from .database import DatabaseConfigurationError, get_connection
 from fastapi.middleware.cors import CORSMiddleware
 
 from .routers.products import router as products_router
@@ -55,6 +56,33 @@ async def database_error(request, exc):
     logging.getLogger("uvicorn.error").error("Database request failed: path=%s errno=%s type=%s",
                                             request.url.path, exc.errno, type(exc).__name__)
     return JSONResponse({"detail": "Dịch vụ dữ liệu tạm thời chưa sẵn sàng."}, status_code=503)
+
+
+@app.exception_handler(DatabaseConfigurationError)
+async def database_configuration_error(request, exc):
+    logging.getLogger("uvicorn.error").error("Database configuration error: %s", exc)
+    return JSONResponse({"detail": "Máy chủ chưa được cấu hình kết nối dữ liệu."}, status_code=503)
+
+
+@app.get("/api/health", include_in_schema=False)
+def health():
+    connection = get_connection()
+    try:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT TABLE_NAME AS name FROM information_schema.TABLES "
+                           "WHERE TABLE_SCHEMA=DATABASE()")
+            tables = {row["name"] for row in cursor.fetchall()}
+        required = {"products", "categories", "sessions", "carts", "cart_items", "orders",
+                    "product_variants", "user_profiles", "reviews", "order_items", "payments",
+                    "order_status_history", "account_status_history", "promotions", "promotion_claims",
+                    "product_sales_status", "login_limits"}
+        if not required.issubset(tables) or not ({"users", "accounts"} & tables):
+            return JSONResponse({"status": "unavailable", "detail": "Cơ sở dữ liệu thiếu bảng."},
+                                status_code=503, headers={"Cache-Control": "no-store"})
+        return JSONResponse({"status": "ok", "database": "connected"},
+                            headers={"Cache-Control": "no-store"})
+    finally:
+        connection.close()
 
 
 @app.exception_handler(RequestValidationError)

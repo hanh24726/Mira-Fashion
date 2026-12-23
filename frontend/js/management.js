@@ -1,4 +1,4 @@
-import {accountRequest as api, categories, product} from "./services/api.js?v=checkout-speed";
+import {accountRequest as api, categories, product} from "./services/api.js?v=api-health";
 import {vnDate,vnDateTime,vnDateKey,vnInput,vnInputToUtc,utcMillis} from "./vn-time.js";
 import {sortSizes} from "./size-order.js";
 import {el,flatten,picture,price} from "./catalog-ui.js";

@@ -1,8 +1,8 @@
 import {vnDate,vnDateTime} from "./vn-time.js";
-import {accountRequest as api} from "./services/api.js?v=checkout-speed";
+import {accountRequest as api} from "./services/api.js?v=api-health";
 import {cards,el,link,picture,price,root} from "./catalog-ui.js";
 import {action,button,errorAt,orderInfo,output,pager,states} from "./forms.js?v=vn-time";
-import {cartAdded} from "./cart-indicator.js";
+import {cartAdded} from "./cart-indicator.js?v=api-health";
 
 export async function purchase(p, info, panel) {
   const area = el("section",undefined,"purchase");
@@ -23,7 +23,19 @@ export async function purchase(p, info, panel) {
   const subtotal = el("p", undefined, "purchase-subtotal");
   area.append(quantityLabel, subtotal, status);
   let availability;
+  let adding=false;
   const addToCart = async goToCart => {
+    if (adding) return;
+    adding=true;
+    buy.disabled=buyNow.disabled=true;
+    try {
+      await addSelectedToCart(goToCart);
+    } finally {
+      adding=false;
+      buy.disabled=buyNow.disabled=false;
+    }
+  };
+  const addSelectedToCart = async goToCart => {
     try {
       await api("account");
     } catch (error) {
@@ -64,6 +76,19 @@ export async function purchase(p, info, panel) {
   }
   try {
     availability = await api("products/" + p.id + "/availability");
+    function alignVariant(changed) {
+      const variants=availability.variants || [];
+      const color=info.querySelector('input[name="Màu"]:checked')?.value;
+      const size=info.querySelector('input[name="Size"]:checked')?.value;
+      if (variants.some(v=>v.color===color && v.size===size && Number(v.stock)>0)) return;
+      const matching=variants.filter(v=>!changed ||
+        (changed.name==="Màu" ? v.color===color : changed.name==="Size" ? v.size===size : true));
+      const variant=matching.find(v=>Number(v.stock)>0) || matching[0];
+      if (!variant) return;
+      for (const input of info.querySelectorAll('input[type="radio"]')) {
+        input.checked=input.value===(input.name==="Màu"?variant.color:variant.size);
+      }
+    }
     function refresh() {
       const v = selected();
       const count = Number(quantity.value);
@@ -71,8 +96,9 @@ export async function purchase(p, info, panel) {
       status.textContent = !availability.active ? "Sản phẩm đang ngừng bán." :
         !v ? "Chưa có tồn kho đã xác nhận cho lựa chọn này." : v.stock ? "Còn " + v.stock + " sản phẩm." : "Đã hết hàng.";
     }
-    info.onchange = refresh;
+    info.onchange = event=>{alignVariant(event.target);refresh();};
     quantity.oninput = refresh;
+    alignVariant();
     refresh();
   } catch { status.textContent = "Chưa xác minh được tồn kho."; }
   const reviews = el("section",undefined,"reviews");

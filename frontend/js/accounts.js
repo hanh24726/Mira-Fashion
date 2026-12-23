@@ -1,5 +1,5 @@
 import {vnDate} from "./vn-time.js";
-import {accountRequest} from "./services/api.js?v=checkout-speed";
+import {accountRequest} from "./services/api.js?v=api-health";
 import {el} from "./catalog-ui.js";
 import {adminNotice} from "./forms.js?v=vn-time";
 const $ = selector => document.querySelector(selector);

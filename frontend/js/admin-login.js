@@ -1,4 +1,4 @@
-import {accountRequest} from "./services/api.js?v=checkout-speed";
+import {accountRequest} from "./services/api.js?v=api-health";
 
 const form = document.querySelector("#admin-login");
 const message = document.querySelector("#login-message");

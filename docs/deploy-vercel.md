@@ -43,6 +43,8 @@ Có thể tạo quản trị viên đầu tiên từ máy tin cậy đã cấu h
 4. Chọn **Deploy**. Sau khi có tên miền, mở `https://TEN-MIEN/` cho khách và `https://TEN-MIEN/admin/` cho quản trị. Hai khu vực dùng cùng backend và cookie cùng tên miền. Quyền admin được kiểm tra tại API.
 5. Thử đăng ký, đăng nhập, giỏ hàng, đặt COD và đăng nhập admin. Xem **Function Logs** nếu API báo lỗi kết nối. Sau khi sửa biến môi trường, redeploy.
 
+Kiểm tra cả hai trang qua `https://TEN-MIEN/api/health`. Kết quả `200` với `status: ok` cho biết kết nối và các bảng chính đã sẵn sàng. Nếu trả `503`, kiểm tra biến MySQL, kết nối mạng và migrations. Vercel cần địa chỉ MySQL truy cập được từ Internet. Dùng cùng tên miền cho khách và admin để chia sẻ API và cookie đăng nhập.
+
 Để cập nhật mã nguồn sau này dùng `git add .`, `git commit -m "Mô tả thay đổi"`, `git push`. Vercel có thể tự triển khai nhánh đã kết nối. Nên dùng database riêng cho Preview.
 
 ## 4. VNPAY Sandbox

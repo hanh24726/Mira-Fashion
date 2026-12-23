@@ -1,4 +1,4 @@
-import {accountRequest} from "./services/api.js?v=checkout-speed";
+import {accountRequest} from "./services/api.js?v=api-health";
 import {root} from "./catalog-ui.js";
 
 let badge;

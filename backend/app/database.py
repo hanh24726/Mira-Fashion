@@ -10,7 +10,20 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
 
+
+class DatabaseConfigurationError(Exception):
+    """Database environment variables are missing or unsuitable for deployment."""
+
+
 def get_connection():
+    if not os.getenv("MYSQL_PASSWORD"):
+        raise DatabaseConfigurationError("MYSQL_PASSWORD is missing")
+    if os.getenv("VERCEL"):
+        required = ("MYSQL_HOST", "MYSQL_USER", "MYSQL_DATABASE")
+        if any(not os.getenv(key) for key in required):
+            raise DatabaseConfigurationError("Vercel MySQL configuration is incomplete")
+        if os.getenv("MYSQL_HOST", "").lower() in {"localhost", "127.0.0.1", "::1"}:
+            raise DatabaseConfigurationError("Vercel cannot reach a local MySQL host")
     options = {}
     if os.getenv("MYSQL_SSL_CA"):
         options.update(ssl_ca=os.environ["MYSQL_SSL_CA"], ssl_verify_cert=True, ssl_verify_identity=True)

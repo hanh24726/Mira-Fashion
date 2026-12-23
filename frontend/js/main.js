@@ -1,7 +1,7 @@
 import { renderFooter } from "./footer.js?v=logo";
 import {sortSizes} from "./size-order.js";
-import {mountCartIndicator} from "./cart-indicator.js";
-import {accountRequest, categories, products, product} from "./services/api.js?v=checkout-speed";
+import {mountCartIndicator} from "./cart-indicator.js?v=api-health";
+import {accountRequest, categories, products, product} from "./services/api.js?v=api-health";
 import {root, catalog, params, price, el, link, catalogURL, categoryIcon, categoryMenu, flatten, breadcrumbs,
   failure, cards, pagination, picture} from "./catalog-ui.js";
 
@@ -232,7 +232,7 @@ async function detail() {
   photo.append(picture(p, true));
   const purchasePanel = el("aside", undefined, "purchase-panel");
   $("#detail").replaceChildren(photo, info, purchasePanel);
-  const {purchase} = await import("./shopping.js?v=checkout-speed");
+  const {purchase} = await import("./shopping.js?v=api-health");
   purchase(p, info, purchasePanel).catch(error => purchasePanel.append(el("p", error.message)));
   let entries;
   try { entries = flatten(await tree); }

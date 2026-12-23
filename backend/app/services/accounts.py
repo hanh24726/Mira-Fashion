@@ -1,14 +1,53 @@
 import hashlib
 import hmac
 import os
+import re
 import secrets
 from contextlib import contextmanager
+from threading import Lock
 
 from fastapi import HTTPException
-from ..database import get_connection
+from ..database import DatabaseConfigurationError, get_connection
 
 COOKIE = "n8_session"
 PROFILE = "u.id,u.email,u.name,u.phone,u.role,u.locked,pr.gender,pr.age,pr.address"
+_account_table = None
+_table_lock = Lock()
+_account_reference = re.compile(r"\b(FROM|JOIN|INTO|UPDATE) accounts\b", re.IGNORECASE)
+
+
+class AccountCursor:
+    """Support both schemas while the accounts rename is being deployed."""
+
+    def __init__(self, cursor, table):
+        self.cursor = cursor
+        self.table = table
+
+    def execute(self, operation, *args, **kwargs):
+        if self.table == "users" and isinstance(operation, str):
+            operation = _account_reference.sub(r"\1 users", operation)
+        return self.cursor.execute(operation, *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self.cursor, name)
+
+
+def account_table(cursor):
+    global _account_table
+    if _account_table is None:
+        with _table_lock:
+            if _account_table is None:
+                cursor.execute("SELECT TABLE_NAME AS table_name FROM information_schema.TABLES "
+                               "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('accounts','users') "
+                               "AND TABLE_TYPE='BASE TABLE'")
+                names = {row["table_name"] for row in cursor.fetchall()}
+                if "accounts" in names:
+                    _account_table = "accounts"
+                elif "users" in names:
+                    _account_table = "users"
+                else:
+                    raise DatabaseConfigurationError("Missing accounts/users table; apply database migrations")
+    return _account_table
 
 
 @contextmanager
@@ -16,7 +55,7 @@ def transaction():
     conn = get_connection()
     try:
         with conn.cursor(dictionary=True) as cursor:
-            yield cursor
+            yield AccountCursor(cursor, account_table(cursor))
         conn.commit()
     except Exception:
         conn.rollback()
