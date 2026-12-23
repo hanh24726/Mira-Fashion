@@ -1,7 +1,8 @@
 import {accountRequest as api, categories, product} from "./services/api.js";
+import {vnDate,vnDateTime,vnDateKey,vnInput,vnInputToUtc,utcMillis} from "./vn-time.js";
 import {sortSizes} from "./size-order.js";
 import {el,flatten,picture,price} from "./catalog-ui.js";
-import {action,button,errorAt,orderInfo,output,pager,states,adminNotice} from "./forms.js?v=admin-notices";
+import {action,button,errorAt,orderInfo,output,pager,states,adminNotice} from "./forms.js?v=vn-time";
 const host=document.querySelector("#workspace");
 const message=document.querySelector("#message");
 function stockNotice() {
@@ -220,11 +221,7 @@ async function categoryView() {
   }
   for(const node of nodes) list.append(item(node));
 }
-function localDate(value) {
-  if (!value) return "";
-  const date=new Date(value+"Z");
-  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
-}
+
 async function promotionView() {
   const list=el("section",undefined,"admin-promo-list"),editor=el("section",undefined,"admin-editor");
   editor.hidden=true;host.append(list,editor);
@@ -237,11 +234,11 @@ async function promotionView() {
     for (const [key,title,min] of [["amount","Giá trị giảm",1],["minimum","Đơn tối thiểu (₫)",0],["usage_limit","Giới hạn lượt",1]])
       field(f,key,title,{type:"number",min,value:p[key] ?? ""});
     for (const [key,title] of [["starts_at","Bắt đầu"],["ends_at","Kết thúc"]])
-      field(f,key,title+" (giờ địa phương)",{type:"datetime-local",value:localDate(p[key])});
+      field(f,key,title+" (giờ Việt Nam)",{type:"datetime-local",value:vnInput(p[key])});
       field(f,"active","Kích hoạt",{choices:yesNo,value:p.active===false || p.active===0?"0":"1"});
     submit(f,"Lưu mã",async d=>{
       for (const key of ["amount","minimum","usage_limit"]) d[key]=Number(d[key]);
-      for (const key of ["starts_at","ends_at"]) d[key]=new Date(d[key]).toISOString();
+      for (const key of ["starts_at","ends_at"]) d[key]=vnInputToUtc(d[key]);
       d.active=d.active==="1";
         const saved=await api("admin/promotions"+(p.id?"/"+p.id:""),p.id?"PATCH":"POST",d);
         const persisted=await api("admin/promotions/"+saved.id);
@@ -265,7 +262,7 @@ async function promotionView() {
     top.append(el("h2","Danh sách mã khuyến mại"),button("＋ Tạo mã mới",()=>{list.hidden=true;edit();},message));
     list.replaceChildren(top);
     const metrics=el("div",undefined,"admin-metrics");
-    const current=rows.filter(r=>r.active && new Date(r.starts_at+"Z")<=new Date() && new Date(r.ends_at+"Z")>new Date());
+    const current=rows.filter(r=>r.active && utcMillis(r.starts_at)<=Date.now() && utcMillis(r.ends_at)>Date.now());
     for(const [label,count] of [["Mã đang phát hành",current.length],["Lượt đã lưu",rows.reduce((n,r)=>n+Number(r.claimed_count||0),0)],
       ["Lượt đã sử dụng",rows.reduce((n,r)=>n+Number(r.used_count||0),0)]]) {
       const tile=el("div",undefined,"admin-metric");tile.append(el("span",label),el("strong",String(count)));metrics.append(tile);
@@ -275,7 +272,7 @@ async function promotionView() {
     for (const r of rows) {
       const remaining=Math.max(0,Number(r.usage_limit)-Number(r.used_count||0));
       const offer=r.kind==="percent"?"GIẢM "+r.amount+"%":"GIẢM "+price(r.amount);
-      const now=Date.now(),start=new Date(r.starts_at+"Z").getTime(),end=new Date(r.ends_at+"Z").getTime();
+      const now=Date.now(),start=utcMillis(r.starts_at),end=utcMillis(r.ends_at);
       const status=!r.active?"Đã tắt":now<start?"Sắp diễn ra":now>=end?"Đã kết thúc":remaining?"Đang phát hành":"Hết lượt";
       const row=el("tr"),state=el("td"),actions=el("td",undefined,"admin-product-actions");
       state.append(statusBadge(status,status==="Đang phát hành"?"":"off"));
@@ -327,8 +324,8 @@ async function promotionView() {
     info.append(facts("Thông tin mã",[["Mã giảm giá",r.code],
       ["Mức giảm",r.kind==="percent"?r.amount+"%":price(r.amount)],["Đơn tối thiểu",price(r.minimum)]]),
       facts("Thời gian và sử dụng",[["Giới hạn lượt",r.usage_limit],["Lượt đã lưu",r.claimed_count],
-      ["Lượt đã sử dụng",r.used_count],["Bắt đầu",new Date(r.starts_at+"Z").toLocaleString("vi-VN")],
-      ["Kết thúc",new Date(r.ends_at+"Z").toLocaleString("vi-VN")]]));
+      ["Lượt đã sử dụng",r.used_count],["Bắt đầu",vnDateTime(r.starts_at)],
+      ["Kết thúc",vnDateTime(r.ends_at)]]));
     const actions=el("div",undefined,"promo-detail-actions");
     actions.append(button("Chỉnh sửa",()=>edit(r),message),
       button(r.active?"Tạm dừng mã":"Kích hoạt lại mã",()=>togglePromo(r),message),
@@ -372,7 +369,7 @@ async function orderView() {
     info.append(el("p","Tạm tính: "+price(order.subtotal)+" · Giảm: "+price(order.discount)+" · Tổng cộng: "+price(order.total)));
     const history=table(["Thời gian","Trạng thái","Ghi chú"]);
     for (const entry of order.history) {
-      const row=el("tr");row.append(el("td",entry.created_at.replace("T"," ")),el("td",states[entry.status]),el("td",entry.reason || "—"));
+      const row=el("tr");row.append(el("td",vnDateTime(entry.created_at)),el("td",states[entry.status]),el("td",entry.reason || "—"));
       history.body.append(row);
     }
     info.append(el("h3","Lịch sử trạng thái"),history.wrap);
@@ -419,7 +416,7 @@ async function orderView() {
         catch(error) {errorAt(message,error);}
       };
       action.append(a);
-      row.append(el("td","#"+r.id),el("td","#"+r.user_id),el("td",r.recipient),el("td",new Date(r.created_at).toLocaleDateString("vi-VN")),
+      row.append(el("td","#"+r.id),el("td","#"+r.user_id),el("td",r.recipient),el("td",vnDate(r.created_at)),
         el("td",price(r.total),"admin-price"),state,action);
       body.append(row);
     }
@@ -448,10 +445,9 @@ async function orderView() {
 async function reportView() {
   const f=form("Báo cáo doanh thu");
   f.className="admin-toolbar report-filter";
-  const today=new Date();
-  const date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-  field(f,"start","Từ ngày",{type:"date",value:date(new Date(today.getFullYear(),today.getMonth(),1))});
-  field(f,"end","Đến ngày",{type:"date",value:date(today)});
+  const today=vnDateKey();
+  field(f,"start","Từ ngày",{type:"date",value:today.slice(0,7)+"-01"});
+  field(f,"end","Đến ngày",{type:"date",value:today});
   field(f,"period","Kỳ",{choices:[["day","Ngày"],["month","Tháng"],["year","Năm"]]});
   const result=el("section",undefined,"report-results"); host.append(result);
   async function load(d) {

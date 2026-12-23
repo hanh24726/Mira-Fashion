@@ -27,7 +27,7 @@ def get_connection():
 
 
 def connect_with_options(options):
-    return mysql.connector.connect(
+    connection = mysql.connector.connect(
         host=os.getenv("MYSQL_HOST", "127.0.0.1"),
         port=int(os.getenv("MYSQL_PORT", "3306")),
         user=os.getenv("MYSQL_USER", "root"),
@@ -38,3 +38,13 @@ def connect_with_options(options):
         connection_timeout=10,
         **options
     )
+    try:
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SET time_zone = '+00:00'")
+        finally:
+            cursor.close()
+    except Exception:
+        connection.close()
+        raise
+    return connection

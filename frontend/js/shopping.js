@@ -1,6 +1,7 @@
+import {vnDate,vnDateTime} from "./vn-time.js";
 import {accountRequest as api} from "./services/api.js";
 import {cards,el,link,picture,price,root} from "./catalog-ui.js";
-import {action,button,errorAt,orderInfo,output,pager,states} from "./forms.js";
+import {action,button,errorAt,orderInfo,output,pager,states} from "./forms.js?v=vn-time";
 import {cartAdded} from "./cart-indicator.js";
 
 export async function purchase(p, info, panel) {
@@ -96,7 +97,7 @@ export async function purchase(p, info, panel) {
     reviews.append(score);
     for (const r of rows) {
       const card=el("article",undefined,"review-card");
-      card.append(el("span",(r.reviewer||"K").slice(0,1).toUpperCase(),"review-avatar"),el("strong",r.reviewer||"Khách hàng"),el("span","★".repeat(r.rating)+"☆".repeat(5-r.rating),"review-stars"),el("small",new Date(r.created_at).toLocaleDateString("vi-VN")),el("p",r.comment || "Không có nhận xét."));
+      card.append(el("span",(r.reviewer||"K").slice(0,1).toUpperCase(),"review-avatar"),el("strong",r.reviewer||"Khách hàng"),el("span","★".repeat(r.rating)+"☆".repeat(5-r.rating),"review-stars"),el("small",vnDate(r.created_at)),el("p",r.comment || "Không có nhận xét."));
       reviews.append(card);
     }
     if (!rows.length) reviews.append(el("p","Chưa có đánh giá trên trang này."));
@@ -407,7 +408,7 @@ async function voucherWallet(subtotal) {
       const offer=el("strong",promo.kind==="percent"?"GIẢM "+promo.amount+"%":"GIẢM "+price(promo.amount),"voucher-offer");
       const body=el("div",undefined,"voucher-info");
       body.append(el("strong",promo.code),el("span","Đơn từ "+price(promo.minimum)),
-        el("small","Còn "+remaining+"/"+promo.usage_limit+" lượt · HSD "+new Date(promo.ends_at).toLocaleDateString("vi-VN")));
+        el("small","Còn "+remaining+"/"+promo.usage_limit+" lượt · HSD "+vnDate(promo.ends_at)));
       const check=el("input");
       check.type="checkbox";
       check.checked=field.value===promo.code;
@@ -486,7 +487,7 @@ function customerOrderInfo(row) {
     const step = el("div",undefined,"order-step"+(index<=reached?" done":""));
     step.append(el("span",index<=reached?"✓":"○","order-dot"),el("strong",label));
     const event = (row.history || []).find(h=>h.status===key);
-    if (event) step.append(el("small",new Date(event.created_at).toLocaleString("vi-VN")));
+    if (event) step.append(el("small",vnDateTime(event.created_at)));
     progress.append(step);
   }
   timeline.append(progress);

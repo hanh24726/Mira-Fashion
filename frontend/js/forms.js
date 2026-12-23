@@ -1,3 +1,4 @@
+import {vnDateTime} from "./vn-time.js";
 import {el, link, root, price} from "./catalog-ui.js";
 export const states = {pending:"Chờ duyệt",approved:"Đã duyệt",shipping:"Đang giao",completed:"Hoàn tất",cancelled:"Đã hủy"};
 let noticeTimer;
@@ -46,7 +47,7 @@ export function orderInfo(order) {
   box.append(el("p","Tạm tính " + price(order.subtotal) + " · Giảm " + price(order.discount)),
     el("strong","Tổng cộng " + price(order.total)),el("p","COD · " + (order.payment_status === "paid" ? "Đã thu tiền" : "Chưa thanh toán")));
   const log = el("ol");
-  for (const h of order.history) log.append(el("li",h.created_at.replace("T"," ") + " · " + states[h.status] + (h.reason ? " · " + h.reason : "")));
+  for (const h of order.history) log.append(el("li",vnDateTime(h.created_at) + " · " + states[h.status] + (h.reason ? " · " + h.reason : "")));
   box.append(el("h3","Lịch sử trạng thái"),log);
   return box;
 }

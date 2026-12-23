@@ -232,7 +232,7 @@ async function detail() {
   photo.append(picture(p, true));
   const purchasePanel = el("aside", undefined, "purchase-panel");
   $("#detail").replaceChildren(photo, info, purchasePanel);
-  const {purchase} = await import("./shopping.js?v=cart-badge");
+  const {purchase} = await import("./shopping.js?v=vn-time");
   purchase(p, info, purchasePanel).catch(error => purchasePanel.append(el("p", error.message)));
   let entries;
   try { entries = flatten(await tree); }

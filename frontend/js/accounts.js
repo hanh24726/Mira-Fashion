@@ -1,6 +1,7 @@
+import {vnDate} from "./vn-time.js";
 import {accountRequest} from "./services/api.js";
 import {el} from "./catalog-ui.js";
-import {adminNotice} from "./forms.js";
+import {adminNotice} from "./forms.js?v=vn-time";
 const $ = selector => document.querySelector(selector);
 const message = text => { $("#message").textContent = text; };
 const handle = fn => async event => {
@@ -87,7 +88,7 @@ if ($("#accounts")) {
   const rowsHost = $("#rows");
   const pager = $("#pages");
   let currentPage = 1;
-  const date = value => value ? new Date(value).toLocaleDateString("vi-VN") : "—";
+  const date = value => vnDate(value);
   const customerCode = id => "KH"+String(id).padStart(3,"0");
   const badge = locked => el("span",locked ? "Đã khóa" : "Đang hoạt động","admin-status"+(locked?" off":""));
   const control = (label,callback) => {
