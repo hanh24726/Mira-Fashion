@@ -58,7 +58,7 @@ def register(data: Registration):
     confirm(data)
     try:
         with transaction() as cur:
-            cur.execute("INSERT INTO users(email,name,password_hash) VALUES(%s,%s,%s)",
+            cur.execute("INSERT INTO accounts(email,name,password_hash) VALUES(%s,%s,%s)",
                         (str(data.email).lower(), data.name.strip(), password_hash(data.password)))
     except IntegrityError as exc:
         if exc.errno == 1062:
@@ -78,7 +78,7 @@ def login(data: Credentials, request: Request, response: Response):
         cur.execute("SELECT failures FROM login_limits WHERE email=%s FOR UPDATE", (email,))
         if cur.fetchone()["failures"] >= 5:
             raise HTTPException(429, "Vui lòng thử đăng nhập lại sau 15 phút.")
-        cur.execute("SELECT id,password_hash,locked FROM users WHERE email=%s FOR UPDATE", (email,))
+        cur.execute("SELECT id,password_hash,locked FROM accounts WHERE email=%s FOR UPDATE", (email,))
         user = cur.fetchone()
         valid = matches(data.password, user["password_hash"] if user else DUMMY_HASH)
         if valid and user and not user["locked"]:
@@ -111,7 +111,7 @@ def account(request: Request):
 def update_account(data: ProfileUpdate, request: Request):
     with transaction() as cur:
         user = identity(cur, request, lock=True)
-        cur.execute("UPDATE users SET name=%s,phone=%s WHERE id=%s", (data.name.strip(), data.phone, user["id"]))
+        cur.execute("UPDATE accounts SET name=%s,phone=%s WHERE id=%s", (data.name.strip(), data.phone, user["id"]))
         cur.execute("INSERT INTO user_profiles(user_id,gender,age,address) VALUES(%s,%s,%s,%s) "
                     "ON DUPLICATE KEY UPDATE gender=VALUES(gender),age=VALUES(age),address=VALUES(address)",
                     (user["id"], data.gender, data.age, data.address.strip()))
@@ -123,10 +123,10 @@ def change_password(data: ChangePassword, request: Request, response: Response):
     confirm(data)
     with transaction() as cur:
         user = identity(cur, request, lock=True)
-        cur.execute("SELECT password_hash FROM users WHERE id=%s", (user["id"],))
+        cur.execute("SELECT password_hash FROM accounts WHERE id=%s", (user["id"],))
         if not matches(data.current_password, cur.fetchone()["password_hash"]):
             raise HTTPException(403, "Mật khẩu hiện tại chưa đúng.")
-        cur.execute("UPDATE users SET password_hash=%s WHERE id=%s", (password_hash(data.password), user["id"]))
+        cur.execute("UPDATE accounts SET password_hash=%s WHERE id=%s", (password_hash(data.password), user["id"]))
         cur.execute("DELETE FROM sessions WHERE user_id=%s", (user["id"],))
         set_session(cur, request, response, user["id"])
     return {"message": "Đã đổi mật khẩu."}

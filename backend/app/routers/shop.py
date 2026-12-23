@@ -319,7 +319,7 @@ def cancel_order(oid: int, data: Cancellation, request: Request):
 def reviews(product_id: int, page: int = Query(1,ge=1)):
     with transaction() as cur:
         cur.execute("SELECT r.rating,r.comment,r.created_at,u.name AS reviewer FROM reviews r "
-                    "JOIN users u ON u.id=r.user_id WHERE r.product_id=%s ORDER BY r.id DESC LIMIT 30 OFFSET %s",
+                    "JOIN accounts u ON u.id=r.user_id WHERE r.product_id=%s ORDER BY r.id DESC LIMIT 30 OFFSET %s",
                     (product_id,(page-1)*30))
         return cur.fetchall()
 

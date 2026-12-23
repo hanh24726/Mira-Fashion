@@ -19,11 +19,11 @@ def main():
         raise SystemExit("Mật khẩu chưa hợp lệ hoặc không khớp.")
 
     with transaction() as cur:
-        cur.execute("SELECT id,locked FROM users WHERE email=%s AND role='admin' FOR UPDATE", (email,))
+        cur.execute("SELECT id,locked FROM accounts WHERE email=%s AND role='admin' FOR UPDATE", (email,))
         admin = cur.fetchone()
         if not admin:
             raise SystemExit("Không tìm thấy tài khoản quản trị với email này.")
-        cur.execute("UPDATE users SET password_hash=%s WHERE id=%s", (password_hash(password), admin["id"]))
+        cur.execute("UPDATE accounts SET password_hash=%s WHERE id=%s", (password_hash(password), admin["id"]))
         cur.execute("DELETE FROM sessions WHERE user_id=%s", (admin["id"],))
         cur.execute("DELETE FROM login_limits WHERE email=%s", (email,))
 

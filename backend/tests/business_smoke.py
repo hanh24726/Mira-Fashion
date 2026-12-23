@@ -54,7 +54,7 @@ def test_accounts():
         admin_data = {**user, "email":"admin@example.org"}
         assert admin.post("/api/auth/register", json=admin_data).status_code == 201
         with get_connection() as conn, conn.cursor() as cur:
-            cur.execute("UPDATE users SET role='admin' WHERE email=%s", (admin_data["email"],))
+            cur.execute("UPDATE accounts SET role='admin' WHERE email=%s", (admin_data["email"],))
             conn.commit()
         assert admin.post("/api/auth/login", json={"email":admin_data["email"],"password":admin_data["password"]}).status_code == 200
         for locked in [True, False]:

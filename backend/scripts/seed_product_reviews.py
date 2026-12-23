@@ -31,7 +31,7 @@ def run(apply: bool) -> None:
                 return
             inserted = 0
             for email, name, rating, comment in REVIEWS:
-                cur.execute("SELECT id,name,role,locked FROM users WHERE email=%s FOR UPDATE", (email,))
+                cur.execute("SELECT id,name,role,locked FROM accounts WHERE email=%s FOR UPDATE", (email,))
                 user = cur.fetchone()
                 if user:
                     if (user["name"], user["role"], user["locked"]) != (name, "customer", 1):
@@ -39,7 +39,7 @@ def run(apply: bool) -> None:
                     user_id = user["id"]
                 else:
                     cur.execute(
-                        "INSERT INTO users(email,name,password_hash,role,locked) "
+                        "INSERT INTO accounts(email,name,password_hash,role,locked) "
                         "VALUES(%s,%s,%s,'customer',1)",
                         (email, name, password_hash(secrets.token_urlsafe(32))),
                     )

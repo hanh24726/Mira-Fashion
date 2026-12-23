@@ -20,10 +20,10 @@ def main():
             cur.execute("SELECT GET_LOCK('n8_first_admin',10) AS locked")
             if cur.fetchone()["locked"] != 1:
                 raise SystemExit("Một tiến trình khác đang khởi tạo tài khoản.")
-            cur.execute("SELECT id FROM users WHERE role='admin' LIMIT 1")
+            cur.execute("SELECT id FROM accounts WHERE role='admin' LIMIT 1")
             if cur.fetchone():
                 raise SystemExit("Database đã có quản trị viên.")
-            cur.execute("INSERT INTO users(email,name,password_hash,role) VALUES(%s,%s,%s,'admin')",
+            cur.execute("INSERT INTO accounts(email,name,password_hash,role) VALUES(%s,%s,%s,'admin')",
                         (str(data.email).lower(),data.name.strip(),password_hash(data.password)))
     except IntegrityError:
         raise SystemExit("Email đã được sử dụng. Dùng địa chỉ riêng cho quản trị viên.") from None

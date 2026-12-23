@@ -122,7 +122,9 @@ if ($("#accounts")) {
     head.append(name);profile.append(head);
     const fields=el("div",undefined,"admin-detail-fields");
     for (const [label,value] of [
-      ["Mã khách hàng",customerCode(user.id)],["Họ tên",user.name],["Email",user.email],["Điện thoại",user.phone||"Chưa cập nhật"],
+      ["Mã tài khoản",customerCode(user.id)],["Tên đăng nhập",user.email],
+      ["Mật khẩu","Đã thiết lập"],["Vai trò",user.role==="customer"?"Người dùng":user.role],
+      ["Trạng thái",user.locked?"Đã khóa":"Đang hoạt động"],["Họ tên",user.name],["Email",user.email],["Điện thoại",user.phone||"Chưa cập nhật"],
       ["Ngày đăng ký",date(user.created_at)],
       ["Giới tính",({female:"Nữ",male:"Nam",other:"Khác"})[user.gender]||"Chưa cập nhật"],
       ["Tuổi",user.age||"Chưa cập nhật"],["Địa chỉ",user.address||"Chưa cập nhật"]]) {

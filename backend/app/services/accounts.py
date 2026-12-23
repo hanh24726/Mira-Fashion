@@ -46,7 +46,7 @@ def identity(cursor, request, admin=False, lock=False):
     token = request.cookies.get(COOKIE)
     if not token:
         raise HTTPException(401, "Vui lòng đăng nhập.")
-    cursor.execute("SELECT " + PROFILE + " FROM users u JOIN sessions s ON s.user_id=u.id "
+    cursor.execute("SELECT " + PROFILE + " FROM accounts u JOIN sessions s ON s.user_id=u.id "
                    "LEFT JOIN user_profiles pr ON pr.user_id=u.id "
                    "WHERE s.token_hash=%s AND s.expires_at>UTC_TIMESTAMP() AND u.locked=0" +
                    (" FOR UPDATE" if lock else ""), (digest(token),))

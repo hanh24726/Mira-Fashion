@@ -27,7 +27,7 @@ def flows():
         buyer_creds = create_user(buyer,"buyer@example.org")
         create_user(visitor,"other@example.org")
         with get_connection() as conn, conn.cursor() as cur:
-            cur.execute("UPDATE users SET role='admin' WHERE email=%s",(admin_creds["email"],))
+            cur.execute("UPDATE accounts SET role='admin' WHERE email=%s",(admin_creds["email"],))
             conn.commit()
         def call(client,method,path,status=200,**kw):
             response=client.request(method,"/api/"+path,**kw)
