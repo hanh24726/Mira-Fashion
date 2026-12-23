@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import StrictBool
-from mysql.connector import IntegrityError
 from .auth import Payload
 from ..services.accounts import identity, transaction
 
@@ -9,32 +8,6 @@ router = APIRouter(prefix="/api/admin/accounts", tags=["Admin accounts"])
 
 class Status(Payload):
     locked: StrictBool
-
-
-@router.delete("/{account_id}")
-def delete_account(account_id: int, request: Request):
-    with transaction() as cur:
-        identity(cur,request,admin=True,lock=True)
-        cur.execute("SELECT email FROM users WHERE id=%s AND role='customer' FOR UPDATE",(account_id,))
-        user=cur.fetchone()
-        if not user:
-            raise HTTPException(404,"Không tìm thấy tài khoản khách hàng.")
-        for sql in (
-            "SELECT id FROM orders WHERE user_id=%s LIMIT 1",
-            "SELECT id FROM reviews WHERE user_id=%s LIMIT 1",
-            "SELECT id FROM order_status_history WHERE actor_id=%s LIMIT 1",
-            "SELECT id FROM account_status_history WHERE actor_id=%s LIMIT 1",
-        ):
-            cur.execute(sql,(account_id,))
-            if cur.fetchone():
-                raise HTTPException(409,"Tài khoản có lịch sử giao dịch. Hãy khóa tài khoản để giữ lịch sử.")
-        cur.execute("DELETE ci FROM cart_items ci JOIN carts c ON c.id=ci.cart_id WHERE c.user_id=%s",(account_id,))
-        cur.execute("DELETE FROM carts WHERE user_id=%s",(account_id,))
-        cur.execute("DELETE FROM promotion_claims WHERE user_id=%s",(account_id,))
-        cur.execute("DELETE FROM account_status_history WHERE user_id=%s",(account_id,))
-        cur.execute("DELETE FROM login_limits WHERE email=%s",(user["email"],))
-        cur.execute("DELETE FROM users WHERE id=%s AND role='customer'",(account_id,))
-    return {"message":"Đã xóa tài khoản khách hàng."}
 
 
 @router.get("")

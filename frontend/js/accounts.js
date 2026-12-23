@@ -95,15 +95,6 @@ if ($("#accounts")) {
     const element=el("button",label,"button");element.type="button";element.onclick=handle(callback);
     return element;
   };
-  async function deleteCustomer(user) {
-    if(!confirm("Bạn có chắc chắn muốn xóa tài khoản "+customerCode(user.id)+" · "+user.email+"?")) return;
-    await accountRequest("admin/accounts/"+user.id,"DELETE");
-    if (!detail.hidden) {
-      sessionStorage.setItem("customerNotice","Đã xóa tài khoản khách hàng.");
-      location.assign("accounts.html");return;
-    }
-    await list(currentPage);adminNotice("Đã xóa tài khoản khách hàng.");
-  }
   function showList() {
     form.hidden=false;rowsHost.hidden=false;pager.hidden=false;detail.hidden=true;
     $("#admin-title").textContent="Quản lý tài khoản KH";
@@ -141,7 +132,7 @@ if ($("#accounts")) {
     actions.append(el("h2","Quản lý tài khoản"),
       el("p",user.locked?"Tài khoản đang bị khóa và không thể đăng nhập.":"Khóa tài khoản sẽ thu hồi các phiên đăng nhập đang mở."),
       badge(user.locked),control(user.locked?"Mở khóa tài khoản":"Khóa tài khoản",()=>changeStatus(user)),
-      control("Xóa",()=>deleteCustomer(user)),el("h2","Lịch sử trạng thái"));
+      el("h2","Lịch sử trạng thái"));
     for(const entry of user.history||[]) actions.append(el("p",date(entry.created_at)+" · "+(entry.locked?"Đã khóa":"Đã mở khóa")));
     if(!user.history?.length) actions.append(el("p","Chưa có thay đổi trạng thái."));
     grid.append(profile,actions);detail.replaceChildren(grid);
@@ -164,9 +155,7 @@ if ($("#accounts")) {
       const link=el("a","Xem chi tiết","button"),url=new URL(location.href);
       url.searchParams.set("account",user.id);link.href=url;
       const buttons=el("div",undefined,"customer-row-actions");
-      const remove=control("Xóa",()=>deleteCustomer(user));
-      remove.classList.add("customer-delete-button");
-      buttons.append(link,remove,control(user.locked?"Mở khóa":"Khóa",()=>changeStatus(user)));actions.append(buttons);
+      buttons.append(link,control(user.locked?"Mở khóa":"Khóa",()=>changeStatus(user)));actions.append(buttons);
       const email=el("td",user.email);email.title=user.email;
       row.append(el("td",customerCode(user.id)),person,email,el("td",user.phone||"—"),el("td",date(user.created_at)),status,actions);
       body.append(row);
@@ -187,8 +176,6 @@ if ($("#accounts")) {
   });
   accountRequest("account").then(user => {
     if (user.role !== "admin") throw new Error("Chức năng dành cho quản trị viên.");
-    const notice=sessionStorage.getItem("customerNotice");
-    if(notice) {sessionStorage.removeItem("customerNotice");adminNotice(notice);}
     return list().then(()=>{
       const id=new URLSearchParams(location.search).get("account");
       if (id && /^\d+$/.test(id)) return showDetail(Number(id));
