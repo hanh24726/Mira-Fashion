@@ -16,6 +16,9 @@ input:focus{outline:2px solid #b86c873b;border-color:#a85270}
 #login-message:empty{display:none}
 button{width:100%;min-height:54px;margin-top:30px;border:0;border-radius:10px;background:#bf687e;color:#fff;font:700 1.12rem 'Be Vietnam Pro',sans-serif;cursor:pointer}
 button:hover{background:#a24e68}
+button[type="submit"]{background:#ee4d2d}
+button[type="submit"]:hover{background:#d84315}
+button[type="submit"]:focus-visible{outline:3px solid #ee4d2d66;outline-offset:3px}
 button:disabled{opacity:.65;cursor:wait}
 .password-field{position:relative}
 .password-field input{padding-right:64px}
