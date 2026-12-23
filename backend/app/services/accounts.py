@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import os
 import secrets
 from contextlib import contextmanager
 
@@ -62,4 +63,4 @@ def set_session(cursor, request, response, user_id):
     cursor.execute("INSERT INTO sessions(token_hash,user_id,expires_at) "
                    "VALUES(%s,%s,UTC_TIMESTAMP()+INTERVAL 12 HOUR)", (digest(token), user_id))
     response.set_cookie(COOKIE, token, max_age=43200, httponly=True, samesite="strict",
-                        secure=request.url.scheme == "https", path="/api")
+                        secure=bool(os.getenv("VERCEL")) or request.url.scheme == "https", path="/api")

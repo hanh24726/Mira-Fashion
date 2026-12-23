@@ -1,5 +1,8 @@
 
 from pathlib import Path
+import os
+import logging
+from urllib.parse import urlsplit
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from fastapi import FastAPI, Request
@@ -29,16 +32,28 @@ ORIGINS = ["http://localhost:5500", "http://127.0.0.1:5500"]
 async def protect_writes(request: Request, call_next):
     if request.method not in {"GET", "HEAD", "OPTIONS"}:
         origin = request.headers.get("origin")
-        if (origin and origin not in ORIGINS and origin != str(request.base_url).rstrip("/")) or request.headers.get("X-Store-Request") != "1":
+        # A reverse proxy may terminate HTTPS before forwarding to ASGI.
+        # Compare the browser origin with the actual request host.
+        parsed = urlsplit(origin) if origin else None
+        same_host = bool(parsed and parsed.scheme in {"http", "https"}
+                         and parsed.netloc.lower() == request.headers.get("host", "").lower()
+                         and (not os.getenv("VERCEL") or parsed.scheme == "https"))
+        if (origin and origin not in ORIGINS and not same_host) or request.headers.get("X-Store-Request") != "1":
             return JSONResponse({"detail": "Yêu cầu chưa được xác minh."}, status_code=403)
     result = await call_next(request)
     if request.url.path.startswith(("/api/account", "/api/admin", "/api/auth", "/api/orders", "/api/cart")):
         result.headers["Cache-Control"] = "no-store"
+    if request.method == "GET" and result.status_code == 200 and request.url.path in {
+        "/api/categories", "/api/products", "/api/products/filters"
+    }:
+        result.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=15"
     return result
 
 
 @app.exception_handler(DatabaseError)
 async def database_error(request, exc):
+    logging.getLogger("uvicorn.error").error("Database request failed: path=%s errno=%s type=%s",
+                                            request.url.path, exc.errno, type(exc).__name__)
     return JSONResponse({"detail": "Dịch vụ dữ liệu tạm thời chưa sẵn sàng."}, status_code=503)
 
 

@@ -34,9 +34,12 @@ export async function accountRequest(path, method = "GET", body) {
       method, credentials: "include", cache: "no-store",
       headers: method === "GET" ? {} : {"Content-Type": "application/json", "X-Store-Request": "1"},
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(path === "orders" && method === "POST" ? 45000 : 15000)
     });
-  } catch {
+  } catch (error) {
+    if (path === "orders" && method === "POST") {
+      throw new Error("Máy chủ phản hồi chậm. Vui lòng kiểm tra đơn hàng hoặc thử xác nhận lại.");
+    }
     throw new Error("Chưa kết nối được máy chủ. Vui lòng thử lại.");
   }
   const result = await response.json().catch(() => ({}));

@@ -37,7 +37,7 @@ export function renderFooter(footer) {
       </div></div></div>
     <p class="mf-status" role="status"></p>
     <div class="mf-grid">
-      <div><a class="mf-brand" href="${home}"><img src="${new URL("assets/images/mira-logo.png?v=original-logo",root)}" alt="">MIRA FASHION</a><p>Thời trang của riêng bạn · Phong cách trẻ trung cho mọi khoảnh khắc.</p>
+      <div><a class="mf-brand" href="${home}"><img src="${new URL("assets/images/mira-logo-256.webp?v=1",root)}" alt="">MIRA FASHION</a><p>Thời trang của riêng bạn · Phong cách trẻ trung cho mọi khoảnh khắc.</p>
         <address>Hotline: <a href="tel:0123456789">0123 456 789</a><br>Email: <a href="mailto:cskh@mirafashion.vn">cskh@mirafashion.vn</a><br>Địa chỉ: 123 Đường Thời Trang, Hai Bà Trưng, Hà Nội</address></div>
       <nav aria-label="Về Mira Fashion"><h2>Về Mira Fashion</h2><ul><li>${topic("about")}</li><li><a href="${pages}products.html">Tất cả sản phẩm</a></li><li><a href="${pages}dam_nu.html">Bộ sưu tập đầm nữ</a></li><li><a href="${pages}register.html">Đăng ký thành viên</a></li><li><a href="mailto:cskh@mirafashion.vn">Liên hệ hợp tác</a></li></ul></nav>
       <nav aria-label="Hỗ trợ khách hàng"><h2>Hỗ trợ khách hàng</h2><ul><li>${topic("returns")}</li><li>${topic("sizes")}</li><li>${topic("privacy")}</li><li><a href="${pages}orders.html">Tra cứu trạng thái đơn hàng</a></li><li>${topic("faq")}</li></ul></nav>

@@ -1,5 +1,5 @@
 import {vnDate,vnDateTime} from "./vn-time.js";
-import {accountRequest as api} from "./services/api.js";
+import {accountRequest as api} from "./services/api.js?v=checkout-speed";
 import {cards,el,link,picture,price,root} from "./catalog-ui.js";
 import {action,button,errorAt,orderInfo,output,pager,states} from "./forms.js?v=vn-time";
 import {cartAdded} from "./cart-indicator.js";
@@ -359,14 +359,14 @@ async function checkoutPage() {
   }
   const subtotal=selectedItems.reduce((sum,row)=>sum+Number(row.price)*Number(row.quantity),0);
   document.querySelector("#checkout-total").textContent = price(subtotal);
-  await voucherWallet(subtotal);
-  try {
-    const profile = await api("account");
+  const profileTask = api("account").then(profile=>{
     const form = document.querySelector("#checkout-form");
     for (const key of ["name","phone","address"]) {
       if (!form.elements[key].value.trim()) form.elements[key].value = profile[key] || "";
     }
-  } catch { /* The checkout request will report an expired session. */ }
+  }).catch(()=>{}); // The checkout request reports an expired session.
+  void voucherWallet(subtotal);
+  void profileTask;
 }
 async function voucherWallet(subtotal) {
   const host=document.querySelector("#voucher-wallet");
@@ -570,7 +570,11 @@ if (page === "cart") {
   cart().catch(e=>errorAt(message,e));
 }
 if (page === "checkout") {
-  checkoutPage().catch(e=>errorAt(message,e));
+  const submitButton=document.querySelector('button[form="checkout-form"]');
+  submitButton.disabled=true;
+  checkoutPage().then(()=>{
+    submitButton.disabled=!checkoutVariantIds.length;
+  }).catch(e=>errorAt(message,e));
   let vnpayAvailable=false;
   api("vnpay/config").then(config=>{
     const note=document.querySelector("#vnpay-availability");
@@ -578,6 +582,11 @@ if (page === "checkout") {
     note.textContent=config.available?"":"VNPAY chưa được cấu hình.";
   }).catch(()=>{document.querySelector("#vnpay-availability").textContent="Chưa thể kết nối VNPAY.";});
   document.querySelector("#checkout-form").onsubmit=action(async event=>{
+    if (!checkoutVariantIds.length) throw new Error("Giỏ hàng chưa sẵn sàng.");
+    const submit=document.querySelector('button[form="checkout-form"]');
+    submit.disabled=true;
+    submit.textContent="Đang đặt hàng…";
+    try {
     const data=Object.fromEntries(new FormData(event.target));
     if (data.method==="vnpay" && !vnpayAvailable) {
       throw new Error("VNPAY chưa được cấu hình. Vui lòng chọn COD hoặc liên hệ cửa hàng.");
@@ -586,7 +595,8 @@ if (page === "checkout") {
       throw new Error("Vui lòng nhập đầy đủ thông tin nhận hàng.");
     }
     if (!event.target.reportValidity()) return;
-    data.request_key=sessionStorage.getItem("checkout-request") || crypto.randomUUID();
+    data.request_key=sessionStorage.getItem("checkout-request") ||
+      (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""));
     data.variant_ids=checkoutVariantIds;
     sessionStorage.setItem("checkout-request",data.request_key);
     const result=await api("orders","POST",data);
@@ -601,6 +611,10 @@ if (page === "checkout") {
       return;
     }
     location.assign("orders.html?id="+result.id);
+    } finally {
+      submit.disabled=false;
+      submit.textContent="Xác nhận đặt hàng";
+    }
   },message);
 }
 if (page === "orders") {

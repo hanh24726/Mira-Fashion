@@ -1,7 +1,7 @@
 import { renderFooter } from "./footer.js?v=logo";
 import {sortSizes} from "./size-order.js";
 import {mountCartIndicator} from "./cart-indicator.js";
-import {accountRequest, categories, products, product} from "./services/api.js";
+import {accountRequest, categories, products, product} from "./services/api.js?v=checkout-speed";
 import {root, catalog, params, price, el, link, catalogURL, categoryIcon, categoryMenu, flatten, breadcrumbs,
   failure, cards, pagination, picture} from "./catalog-ui.js";
 
@@ -14,7 +14,7 @@ const slug = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLow
 function header() {
   const brand = element => {
     const mark=el("img");
-    mark.src=new URL("assets/images/mira-logo.png?v=original-logo",root);
+    mark.src=new URL("assets/images/mira-logo-256.webp?v=1",root);
     mark.alt="";
     mark.className="brand-mark";
     element.append(mark,el("span","Mira Fashion"));
@@ -232,7 +232,7 @@ async function detail() {
   photo.append(picture(p, true));
   const purchasePanel = el("aside", undefined, "purchase-panel");
   $("#detail").replaceChildren(photo, info, purchasePanel);
-  const {purchase} = await import("./shopping.js?v=vn-time");
+  const {purchase} = await import("./shopping.js?v=checkout-speed");
   purchase(p, info, purchasePanel).catch(error => purchasePanel.append(el("p", error.message)));
   let entries;
   try { entries = flatten(await tree); }
