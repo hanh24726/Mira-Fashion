@@ -1,0 +1,8 @@
+#masthead .topnav .nav-icon.cart{position:relative;overflow:visible}
+.cart-count{position:absolute;top:-5px;right:-6px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#ee4d2d;color:#fff;font:700 11px/1 Arial,sans-serif;pointer-events:none}
+.cart-count[hidden]{display:none}
+.cart-count-pop{animation:cart-count-pop .4s ease-out}
+@keyframes cart-count-pop{0%{transform:scale(.55)}55%{transform:scale(1.4)}100%{transform:scale(1)}}
+.cart-added-toast{position:fixed;z-index:1000;top:20px;right:20px;max-width:calc(100vw - 40px);padding:13px 19px;border:1px solid #f3c3b5;border-radius:12px;background:#fff;color:#963a24;box-shadow:0 8px 24px #54291d26;font:600 .95rem/1.4 'Be Vietnam Pro',sans-serif;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.cart-added-toast.is-visible{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.cart-count-pop{animation:none}.cart-added-toast{transition:none}}

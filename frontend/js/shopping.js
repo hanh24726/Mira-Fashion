@@ -1,6 +1,7 @@
 import {accountRequest as api} from "./services/api.js";
 import {cards,el,link,picture,price,root} from "./catalog-ui.js";
 import {action,button,errorAt,orderInfo,output,pager,states} from "./forms.js";
+import {cartAdded} from "./cart-indicator.js";
 
 export async function purchase(p, info, panel) {
   const area = el("section",undefined,"purchase");
@@ -47,6 +48,7 @@ export async function purchase(p, info, panel) {
       location.assign(new URL("pages/cart.html", root));
       return;
     }
+    cartAdded(result.cart_count);
     output(status,result.message);
     status.append(link("Xem giỏ hàng",new URL("pages/cart.html",root)));
   };

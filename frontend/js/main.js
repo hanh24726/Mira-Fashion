@@ -1,5 +1,6 @@
 import { renderFooter } from "./footer.js?v=logo";
 import {sortSizes} from "./size-order.js";
+import {mountCartIndicator} from "./cart-indicator.js";
 import {accountRequest, categories, products, product} from "./services/api.js";
 import {root, catalog, params, price, el, link, catalogURL, categoryIcon, categoryMenu, flatten, breadcrumbs,
   failure, cards, pagination, picture} from "./catalog-ui.js";
@@ -75,6 +76,7 @@ function header() {
     img.src = new URL("assets/icons/" + path + ".svg", root);
     img.alt = "";
     item.append(img);
+    if (path==="cart") mountCartIndicator(item);
     nav.append(item);
   }
   const form = el("form", undefined, "searchbar");
@@ -230,7 +232,7 @@ async function detail() {
   photo.append(picture(p, true));
   const purchasePanel = el("aside", undefined, "purchase-panel");
   $("#detail").replaceChildren(photo, info, purchasePanel);
-  const {purchase} = await import("./shopping.js");
+  const {purchase} = await import("./shopping.js?v=cart-badge");
   purchase(p, info, purchasePanel).catch(error => purchasePanel.append(el("p", error.message)));
   let entries;
   try { entries = flatten(await tree); }

@@ -104,7 +104,9 @@ def add(data: Item, request: Request):
             raise HTTPException(422, "Số lượng vượt giới hạn.")
         cur.execute("INSERT INTO cart_items(cart_id,variant_id,quantity) VALUES(%s,%s,%s) "
                     "ON DUPLICATE KEY UPDATE quantity=VALUES(quantity)", (cart_id,data.variant_id,quantity))
-    return {"message":"Đã thêm vào giỏ hàng."}
+        cur.execute("SELECT COALESCE(SUM(quantity),0) AS total FROM cart_items WHERE cart_id=%s",(cart_id,))
+        cart_count=int(cur.fetchone()["total"])
+    return {"message":"Đã thêm vào giỏ hàng.","cart_count":cart_count}
 
 
 @router.patch("/cart/items/{variant_id}")
